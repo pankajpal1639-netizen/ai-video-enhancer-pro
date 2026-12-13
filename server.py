@@ -2,7 +2,8 @@ import os, uuid, shutil, subprocess, threading, json
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse\nfrom fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(os.getenv("JOB_ROOT", "/tmp/jobs")).resolve()
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -116,4 +117,9 @@ def download(job_id: str):
     out=ROOT/job_id/"enhanced.mp4"
     if not out.exists(): raise HTTPException(409,"Output is not ready.")
     return FileResponse(out,media_type="video/mp4",filename="enhanced-video.mp4")
-\n\n# Serve the web client from the same Railway service so the UI and API share one origin.\nWEB_DIR = Path(__file__).parent / 'ai-video-enhancer-beta2' / 'website'\nif WEB_DIR.exists():\n    app.mount('/', StaticFiles(directory=str(WEB_DIR), html=True), name='web')\n
+
+
+# Serve the web client from the same Railway service so the UI and API share one origin.
+WEB_DIR = Path(__file__).parent / 'ai-video-enhancer-beta2' / 'website'
+if WEB_DIR.exists():
+    app.mount('/', StaticFiles(directory=str(WEB_DIR), html=True), name='web')
