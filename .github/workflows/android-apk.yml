@@ -41,7 +41,16 @@ jobs:
       - name: Install Android SDK packages
         shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null
+          # sdkmanager exits after reading all answers; with pipefail, the
+          # expected SIGPIPE from "yes" can incorrectly fail the whole step.
+          set +o pipefail
+          yes | sdkmanager --licenses
+          sdk_status=${PIPESTATUS[1]}
+          set -o pipefail
+          if [ "$sdk_status" -ne 0 ]; then
+            echo "sdkmanager license acceptance failed (exit $sdk_status)"
+            exit "$sdk_status"
+          fi
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
