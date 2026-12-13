@@ -1,0 +1,1 @@
+window.ENHANCER_API = window.location.origin;
